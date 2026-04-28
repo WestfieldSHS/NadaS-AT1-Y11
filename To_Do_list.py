@@ -1,83 +1,100 @@
 # Nada Souksavong
-
+import json
 import datetime as dt
-dt.datetime.strptime('31/01/22 23:59:59.999999',
-                     '%d/%m/%y %H:%M:%S.%f')
 
-dt.datetime.now().strftime('%a %d %b %Y, %I:%M%p')
+# Load tasks from JSON file
+with open('user.json', 'r') as file:
+    tasks = json.load(file)
 
+def welcome_message():
+    print("Welcome to the To-Do List App!")
+    name = input("Please enter your name: ")
+    print(f"Hello, {name}! Let's get started with your to-do list! 😊🧠⚡ ")
+    date_message()
 
-tasks = []
+def date_message():
+    today = dt.date.today()
+    print(f"Today's date: {today.strftime('%Y-%m-%d')}")
 
-
-
- # Function to display the menu options
+    created_at = dt.datetime.now()
+    print(f"Current date and time: {created_at.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Task list created at: {created_at.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Task list last updated at: {created_at.strftime('%Y-%m-%d %H:%M:%S')}")
 
 def display_menu():
-    
-    print("----- To-Do List Menu -----")
-    print("\n1. Add Task") # \n is used to add a new line before displaying the menu options
+    print("\n----- To-Do List Menu -----")
+    print("1. Add Task")
     print("2. Edit Task")
     print("3. Remove Task")
-    print("4. Exit")
+    print("4. View tasks")
+    print("5. Exit")  
 
+def save_tasks():
+    with open('user.json', 'w') as file:
+        json.dump(tasks, file, indent=4)
+
+# Start program
+welcome_message()
 
 while True:
     display_menu()
+    choice = input("Enter your choice: ")
 
-# Get user's choice
-    choice = input("Enter your choice:")
-
-# Check user's choice and perform the corresponding action
-
-    if choice == '1':
+    # Add task
+    if choice == '1': # The if statement checks if the user's choice is '1', which corresponds to the "Add Task" option in the menu. If the condition is true, the code block under this if statement will be executed, allowing the user to add a new task to their to-do list.
         task = input("Enter task: ")
-        tasks.append(task) # Append is used to add the task to the end of the list of tasks
+        tasks.append(task)
+        save_tasks()
         print("Task added!")
 
-   # Edit task
+    # Edit task
     elif choice == '2':
         if tasks:
-            for index, task in enumerate(tasks): # enumerate allows us to loop through the tasks and get both the index and the task itself
-                print(f"{index + 1}. {task}") # Shows the index and the task to the user, index + 1 is used to display the index starting from 1 instead of 0
-            try: 
-                task_index = int(input("Enter task to edit: ")) - 1 # Subtract 1 from the user's input to get the correct index in the list of tasks
+            print("\nCurrent tasks:") # Display current tasks with numbers/ "/n" means new line
+            for index, task in enumerate(tasks, start=1): # Enumerate means to loop through the list and get both the index and the value of each item. The start=1 argument means that the index will start from 1 instead of 0.
+                print(f"{index}. {task}")
+
+            try:
+                task_index = int(input("Enter task number to edit: ")) - 1
                 new_task = input("Enter new task: ")
                 tasks[task_index] = new_task
+                save_tasks()
                 print("Task edited successfully.")
-            except IndexError: # Catch the IndexError if the user enters an inddex that is out of range of the tasks list
-                print("Invalid index.")
-            except ValueError: # Catch the ValueError if the user enters a non-integer value for the task index
-                print("Please enter a valid number.")
+            except (IndexError, ValueError): # IndexError occurs when the user enters a task number that is out of range (e.g., 0 or a number greater than the number of tasks). ValueError occurs when the user enters a non-integer value (e.g., a string or a float) instead of an integer for the task number.
+                print("Invalid task number.")
         else:
             print("No tasks available to edit.")
-# Remove task
+
+    # Remove task
     elif choice == '3':
-     if tasks:
-            for index, task in enumerate(tasks):
-                   print(f"{index + 1}. {task}")
+        if tasks:
+            print("\nCurrent tasks:")
+            for index, task in enumerate(tasks, start=1): # Display current tasks with numbers
+                print(f"{index}. {task}")
 
-                   try:
-                        task_index = int(input("Enter task index to remove: "))
-                        if 0<= task_index < len(tasks): # Check if the task index is valid
-                             tasks.pop(task_index) # Remove the task at a specified index using the pop method
-                             print("Task removed.")
-                        else:
-                             print("Invalid Index.")
-                    
-                        
-                   except ValueError:
-                        print("Please enter a valid number.")
-                   except:
-                        print("No tasks available to remove.") 
+            try:
+                task_index = int(input("Enter task number to remove: ")) - 1
+                tasks.pop(task_index) # The pop() method removes the item at the specified index from the list and returns it. In this case, it removes the task at the index specified by task_index.
+                save_tasks()
+                print("Task removed.")
+            except (IndexError, ValueError):
+                print("Invalid task number.")
+        else:
+            print("No tasks available to remove.")
 
-    
- # Exit
+             # View tasks
     elif choice == '4':
-        print("Exitting the To-Do list...")
-        break # Break is used to exit the loop when the user selects the exit option
-    
-    else:
-        print("Invalid choice. Please select the choices available.")
+        if tasks:
+            print("\n----- Your Tasks -----")
+            for index, task in enumerate(tasks, start=1):
+                print(f"{index}. {task}")
+        else:
+            print("No tasks available.")
 
-        
+    # Exit
+    elif choice == '5':
+        print("Exiting the To-Do list...")
+        break # The break statement is used to exit the while loop when the user chooses option 5 (Exit). It allows the program to terminate gracefully after displaying the exit message.
+
+    else:
+        print("Invalid choice. Please select one of the options 1–5.")
