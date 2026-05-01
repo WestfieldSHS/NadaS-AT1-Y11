@@ -1,16 +1,66 @@
 # Nada Souksavong
-import json
+import json, os
 import datetime as dt
+
+user = None # 
 
 # Load tasks from JSON file
 with open('user.json', 'r') as file:
-    tasks = json.load(file)
+    data = json.load(file)
+
+
+current_user_file = ""
+tasks = []
+
+def load_user_file(name):
+    global current_user_file, tasks
+
+    # Ensure folder exists
+    if not os.path.exists("users"):
+        os.makedirs("users")
+
+    # Build file path
+    current_user_file = f"users/{name}.json"
+
+    # Create file if missing
+    if not os.path.exists(current_user_file):
+        data = {
+            "username": name,
+            "to_do_list": [],
+            "created_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "updated_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "completed_tasks": [],
+            "today_date": "",
+      
+    }
+        with open(current_user_file, "w") as file:
+            json.dump(data, file, indent=4)
+
+    # Load file
+    with open(current_user_file, "r") as file:
+        data = json.load(file)
+    tasks = data["to_do_list"]
+
+def save_user_file(user_obj):
+    filename = f"current_user_file"/{user_obj['name'].lower()}.json
+    """Saves tasks back into the user's personal file"""
+    with open(current_user_file, "r") as file:
+        data = json.load(file)
+
+    data["to_do_list"] = tasks
+    data["updated_at"] = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    with open(current_user_file, "w") as file:
+        json.dump(user_obj, filename, indent=4)
 
 def welcome_message():
+    global user
     print("Welcome to the To-Do List App!")
     name = input("Please enter your name: ")
     print(f"Hello, {name}! Let's get started with your to-do list! 😊🧠⚡ ")
     date_message()
+    load_user_file(name)
+
 
 def date_message():
     today = dt.date.today()
@@ -46,6 +96,8 @@ while True:
         tasks.append(task)
         save_tasks()
         print("Task added!")
+        load_user_file(name)
+        save_user_file(user_obj)
 
     # Edit task
     elif choice == '2':

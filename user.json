@@ -1,15 +1,3 @@
-{
-  "users": [
-    {
-      "username": "",
-      "email": "",
-      "password": "",
-      "to_do_list": [],
-      "completed_tasks": [],
-      "today_date": "",
-      "created_at": "",
-      "updated_at": ""
-    }
-  ]
-}
-
+[
+    "Biology exam"
+]
