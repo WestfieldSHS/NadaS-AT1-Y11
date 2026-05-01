@@ -2,18 +2,12 @@
 import json, os
 import datetime as dt
 
-user = None # 
-
-# Load tasks from JSON file
-with open('user.json', 'r') as file:
-    data = json.load(file)
-
-
 current_user_file = ""
 tasks = []
 
 def load_user_file(name):
-    global current_user_file, tasks
+    """Loads or creates a user file inside /users/"""
+    global current_user_file, tasks # Mechanisms for managing user-specific data and automated actions across an entire system or application rather than just a single project or session
 
     # Ensure folder exists
     if not os.path.exists("users"):
@@ -30,31 +24,31 @@ def load_user_file(name):
             "created_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "updated_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "completed_tasks": [],
-            "today_date": "",
-      
-    }
+            "today_date": ""
+        }
         with open(current_user_file, "w") as file:
             json.dump(data, file, indent=4)
 
     # Load file
     with open(current_user_file, "r") as file:
         data = json.load(file)
+
     tasks = data["to_do_list"]
 
-def save_user_file(user_obj):
-    filename = f"current_user_file"/{user_obj['name'].lower()}.json
+
+def save_user_file():
     """Saves tasks back into the user's personal file"""
     with open(current_user_file, "r") as file:
         data = json.load(file)
 
     data["to_do_list"] = tasks
-    data["updated_at"] = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data["updated_at"] = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S") # Date-time library
 
     with open(current_user_file, "w") as file:
-        json.dump(user_obj, filename, indent=4)
+        json.dump(data, file, indent=4) # Tells Python to take a piece of data (like a dictionary) and save it directly into an open file as a JSON-formatted text
+
 
 def welcome_message():
-    global user
     print("Welcome to the To-Do List App!")
     name = input("Please enter your name: ")
     print(f"Hello, {name}! Let's get started with your to-do list! 😊🧠⚡ ")
@@ -71,6 +65,7 @@ def date_message():
     print(f"Task list created at: {created_at.strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"Task list last updated at: {created_at.strftime('%Y-%m-%d %H:%M:%S')}")
 
+
 def display_menu():
     print("\n----- To-Do List Menu -----")
     print("1. Add Task")
@@ -79,9 +74,6 @@ def display_menu():
     print("4. View tasks")
     print("5. Exit")  
 
-def save_tasks():
-    with open('user.json', 'w') as file:
-        json.dump(tasks, file, indent=4)
 
 # Start program
 welcome_message()
@@ -91,28 +83,26 @@ while True:
     choice = input("Enter your choice: ")
 
     # Add task
-    if choice == '1': # The if statement checks if the user's choice is '1', which corresponds to the "Add Task" option in the menu. If the condition is true, the code block under this if statement will be executed, allowing the user to add a new task to their to-do list.
+    if choice == '1': 
         task = input("Enter task: ")
-        tasks.append(task)
-        save_tasks()
+        tasks.append(task) # adding a single new item (task) to the end of an existing list (tasks).
+        save_user_file()
         print("Task added!")
-        load_user_file(name)
-        save_user_file(user_obj)
 
     # Edit task
     elif choice == '2':
         if tasks:
-            print("\nCurrent tasks:") # Display current tasks with numbers/ "/n" means new line
-            for index, task in enumerate(tasks, start=1): # Enumerate means to loop through the list and get both the index and the value of each item. The start=1 argument means that the index will start from 1 instead of 0.
+            print("\nCurrent tasks:")
+            for index, task in enumerate(tasks, start=1):
                 print(f"{index}. {task}")
 
             try:
                 task_index = int(input("Enter task number to edit: ")) - 1
                 new_task = input("Enter new task: ")
                 tasks[task_index] = new_task
-                save_tasks()
+                save_user_file()
                 print("Task edited successfully.")
-            except (IndexError, ValueError): # IndexError occurs when the user enters a task number that is out of range (e.g., 0 or a number greater than the number of tasks). ValueError occurs when the user enters a non-integer value (e.g., a string or a float) instead of an integer for the task number.
+            except (IndexError, ValueError):
                 print("Invalid task number.")
         else:
             print("No tasks available to edit.")
@@ -120,25 +110,25 @@ while True:
     # Remove task
     elif choice == '3':
         if tasks:
-            print("\nCurrent tasks:")
-            for index, task in enumerate(tasks, start=1): # Display current tasks with numbers
+            print("\nCurrent tasks:") # /n means new line
+            for index, task in enumerate(tasks, start=1):
                 print(f"{index}. {task}")
 
             try:
                 task_index = int(input("Enter task number to remove: ")) - 1
-                tasks.pop(task_index) # The pop() method removes the item at the specified index from the list and returns it. In this case, it removes the task at the index specified by task_index.
-                save_tasks()
+                tasks.pop(task_index) # Used to remove and return an item from a list named tasks at a specific position
+                save_user_file()
                 print("Task removed.")
             except (IndexError, ValueError):
                 print("Invalid task number.")
         else:
             print("No tasks available to remove.")
 
-             # View tasks
+    # View tasks
     elif choice == '4':
         if tasks:
             print("\n----- Your Tasks -----")
-            for index, task in enumerate(tasks, start=1):
+            for index, task in enumerate(tasks, start=1): # allows you to loop through a collection while keeping track of both the item and its position (index) simultaneously
                 print(f"{index}. {task}")
         else:
             print("No tasks available.")
@@ -146,7 +136,8 @@ while True:
     # Exit
     elif choice == '5':
         print("Exiting the To-Do list...")
-        break # The break statement is used to exit the while loop when the user chooses option 5 (Exit). It allows the program to terminate gracefully after displaying the exit message.
+        break # End of code, shuts code down
 
     else:
         print("Invalid choice. Please select one of the options 1–5.")
+
