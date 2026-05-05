@@ -11,7 +11,7 @@ def load_user_file(name):
 
     # Ensure folder exists
     if not os.path.exists("users"):
-        os.makedirs("users")
+        os.makedirs("users") 
 
     # Build file path
     current_user_file = f"users/{name}.json"
@@ -97,7 +97,7 @@ while True:
                 print(f"{index}. {task}")
 
             try:
-                task_index = int(input("Enter task number to edit: ")) - 1
+                task_index = int(input("Enter task number to edit: ")) - 1 
                 new_task = input("Enter new task: ")
                 tasks[task_index] = new_task
                 save_user_file()
