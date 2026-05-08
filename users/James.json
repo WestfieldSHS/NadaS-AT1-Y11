@@ -1,0 +1,11 @@
+{
+    "username": "James",
+    "to_do_list": [
+        "Presentation",
+        "Meeting with colleagues "
+    ],
+    "created_at": "2026-05-08 00:46:14",
+    "updated_at": "2026-05-08 00:46:46",
+    "completed_tasks": [],
+    "today_date": ""
+}

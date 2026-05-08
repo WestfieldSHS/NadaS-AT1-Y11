@@ -10,7 +10,7 @@ def load_user_file(name):
     global current_user_file, tasks
 
     # Ensure folder exists
-    if not os.path.exists("users"):
+    if not os.path.exists("users"): 
         os.makedirs("users")
 
     # Build file path
